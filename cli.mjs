@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+import {createServer} from './src/server.mjs';
+import {readTasks,models,providers} from './src/core.mjs';
+import {readFile} from 'node:fs/promises';
+import {askNim,nimRequest,NIM_ENDPOINT} from './src/nim.mjs';
+const cmd=process.argv[2]||'serve';
+if(cmd==='serve'){
+ const port=Number(process.env.PORT||3210);
+ if(!Number.isInteger(port)||port<1024||port>65535)throw Error('PORT должен быть 1024–65535');
+ const server=createServer({port});
+ server.on('error',e=>{console.error(e.message);process.exitCode=1;});
+ server.listen(port,'127.0.0.1',()=>console.log('Jarvis / Ultron: http://127.0.0.1:'+port+' (Ctrl+C для остановки)'));
+} else if(cmd==='status'){
+ let local=[];try{local=await models();}catch{}
+ console.log(JSON.stringify({localModels:local,providers:Object.keys(providers),tasks:(await readTasks()).length},null,2));
+} else if(cmd==='nim'){
+ const args=process.argv.slice(3);
+ const arg=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
+ const model=arg('--model')||process.env.NVIDIA_MODEL;
+ const file=arg('--prompt-file');
+ if(!file||!model)throw Error('Нужны --model provider/model и --prompt-file PATH');
+ const prompt=await readFile(file,'utf8');
+ nimRequest(model,prompt);
+ if(!args.includes('--allow-external')){
+   console.log(JSON.stringify({mode:'dry-run',endpoint:NIM_ENDPOINT,model,characters:prompt.trim().length,network:false},null,2));
+ } else {
+   console.log(await askNim({model,prompt,allowExternal:true}));
+ }
+} else if(cmd==='help'||cmd==='--help'){
+ console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external]');
+} else {console.error('Неизвестная команда. Используйте help.');process.exitCode=1;}

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jarvis / Ultron Studio</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<header><span class="eyebrow">LOCAL WORKSPACE</span><h1>Jarvis / Ultron Studio</h1><p>Локальная очередь задач и единая панель передачи запросов.</p></header>
+<section><h2>Новая задача</h2><form id="create"><label>Исполнитель<select id="provider"></select></label><label>Запрос<textarea id="prompt" maxlength="12000" required placeholder="Опишите задачу и критерий готовности"></textarea></label><button>Сохранить задачу</button></form><p id="notice" role="status"></p></section>
+<section id="localBox"><h2>Локальная модель</h2><p id="modelStatus">Проверяю Ollama…</p><select id="model" aria-label="Установленная модель"></select></section>
+<section><h2>Очередь</h2><p>Запросы хранятся на этом компьютере. Внешним сервисам ничего не отправляется автоматически.</p><div id="tasks"></div></section>
+</main><script type="module" src="/app.js"></script></body></html>
