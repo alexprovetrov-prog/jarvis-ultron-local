@@ -3,6 +3,7 @@ import {createServer} from './src/server.mjs';
 import {readTasks,models,providers} from './src/core.mjs';
 import {readFile} from 'node:fs/promises';
 import {askNim,nimRequest,NIM_ENDPOINT} from './src/nim.mjs';
+import {quote} from './src/pricing.mjs';
 const cmd=process.argv[2]||'serve';
 if(cmd==='serve'){
  const port=Number(process.env.PORT||3210);
@@ -26,6 +27,16 @@ if(cmd==='serve'){
  } else {
    console.log(await askNim({model,prompt,allowExternal:true}));
  }
+} else if(cmd==='quote'){
+ const args=process.argv.slice(3);
+ const keys={'--connections':'connections','--per-connection':'setupPerConnection','--onboarding':'onboarding','--monthly':'supportMonthly'};
+ const input={};
+ for(let i=0;i<args.length;i+=2){
+   const key=keys[args[i]],raw=args[i+1];
+   if(!key||!raw||!/^\d+$/.test(raw))throw Error('Некорректные параметры quote');
+   input[key]=Number(raw);
+ }
+ console.log(JSON.stringify(quote(input),null,2));
 } else if(cmd==='help'||cmd==='--help'){
- console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external]');
+ console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external] | quote [--connections N] [--per-connection RUB] [--onboarding RUB] [--monthly RUB]');
 } else {console.error('Неизвестная команда. Используйте help.');process.exitCode=1;}
