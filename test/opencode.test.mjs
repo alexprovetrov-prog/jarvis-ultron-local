@@ -7,7 +7,7 @@ test('OpenCode arguments contain a literal prompt, not shell code',()=>{
  assert.throws(()=>opencodeArgs('bad; command','x'));
 });
 test('OpenCode parses only text events',()=>{
- assert.equal(parseOpenCodeOutput('{"type":"step_start"}\\n{"type":"text","part":{"text":"Привет"}}\\n{"type":"text","part":{"text":"!"}}'),'Привет!');
+ assert.equal(parseOpenCodeOutput('{"type":"step_start"}\n{"type":"text","part":{"text":"Привет"}}\n{"type":"text","part":{"text":"!"}}'),'Привет!');
  assert.throws(()=>parseOpenCodeOutput('{"type":"error"}'));
  assert.throws(()=>parseOpenCodeOutput('not json'));
 });
