@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {randomBytes} from 'node:crypto';
 import {providers,newTask,handoff,readTasks,writeTasks,models,askLocal} from './core.mjs';
-const files={'/':['../public/index.html','text/html; charset=utf-8'],'/app.js':['../public/app.js','text/javascript; charset=utf-8'],'/style.css':['../public/style.css','text/css; charset=utf-8']};
+const files={'/':['../public/index.html','text/html; charset=utf-8'],'/app.js':['../public/app.js','text/javascript; charset=utf-8'],'/style.css':['../public/style.css','text/css; charset=utf-8'],'/pricing.mjs':['./pricing.mjs','text/javascript; charset=utf-8']};
 export function allowedHost(host,port) {
   return host==='127.0.0.1:'+port || host==='localhost:'+port;
 }
