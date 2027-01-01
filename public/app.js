@@ -1,3 +1,4 @@
+import {quote,defaults} from '/pricing.mjs';
 const $=id=>document.getElementById(id);
 let token='',providers={},localModels=[];
 function el(tag,text,cls) {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -52,3 +53,14 @@ $('create').addEventListener('submit',async e=>{
  e.preventDefault();try{await api('/api/tasks',{provider:$('provider').value,prompt:$('prompt').value});$('prompt').value='';notice('Задача сохранена локально.');await render();}catch(err){notice(err.message);}
 });
 init().catch(e=>notice(e.message));
+
+function updateQuote(){
+ const form=$('quote');
+ if(!form.checkValidity())throw Error('Проверьте значения тарифа');
+ const data=Object.fromEntries(Object.keys(defaults).map(k=>[k,$(k).valueAsNumber]));
+ const q=quote(data),format=n=>n.toLocaleString('ru-RU')+' ₽';
+ $('quoteResult').textContent=['Разово: '+format(q.oneTime),'Первый месяц: '+format(q.firstMonth),'Со второго месяца: '+format(q.monthly),'Первый год: '+format(q.firstYear),'Гипотеза. Внешние API не включены. Оплата не проведена.'].join('\n');
+}
+$('quote').addEventListener('submit',e=>{e.preventDefault();try{updateQuote();}catch(e){$('quoteResult').textContent=e.message;}});
+$('copyQuote').addEventListener('click',async()=>{try{updateQuote();await copy($('quoteResult').textContent);notice('Предварительный расчёт скопирован.');}catch(e){notice(e.message);}});
+updateQuote();
