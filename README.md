@@ -87,3 +87,12 @@
     node cli.mjs opencode --model ollama/qwen3:8b --prompt-file prompt.txt --allow-run
 
 Первая команда только проверяет параметры. Вторая запускает установленный opencode без оболочки shell и возвращает текст из JSON-событий. Ключи Jarvis не извлекает. Если команда или модель недоступна, проверьте `opencode run --help` и `opencode models`. Документация: https://opencode.ai/docs/cli/commands . Живой запуск с вашей конфигурацией не проверен.
+
+## Gemini CLI: необязательный запуск
+
+Установите и авторизуйте Gemini CLI отдельно по инструкции https://geminicli.com/docs/get-started/authentication/ . Jarvis не извлекает токены и не подключает браузерную историю Gemini. Параметр --allow-run запускает локальную программу; запрос передаётся Google согласно настройкам Gemini CLI. Возможны лимиты и платное использование, проверьте аккаунт заранее. Используется обычный режим подтверждений, без YOLO; в headless режиме операции, требующие подтверждения, могут завершиться ошибкой.
+
+    node cli.mjs gemini --prompt-file prompt.txt
+    node cli.mjs gemini --prompt-file prompt.txt --allow-run
+
+Первая команда не запускает Gemini; вторая запрашивает JSON и возвращает текст ответа. Тесты проверяют адаптер без обращения к Google; живой вход и доступность модели не проверены. Документация: https://geminicli.com/docs/cli/headless/ .
