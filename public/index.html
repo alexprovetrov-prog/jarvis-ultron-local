@@ -4,5 +4,14 @@
 <header><span class="eyebrow">LOCAL WORKSPACE</span><h1>Jarvis / Ultron Studio</h1><p>Локальная очередь задач и единая панель передачи запросов.</p></header>
 <section><h2>Новая задача</h2><form id="create"><label>Исполнитель<select id="provider"></select></label><label>Запрос<textarea id="prompt" maxlength="12000" required placeholder="Опишите задачу и критерий готовности"></textarea></label><button>Сохранить задачу</button></form><p id="notice" role="status"></p></section>
 <section id="localBox"><h2>Локальная модель</h2><p id="modelStatus">Проверяю Ollama…</p><select id="model" aria-label="Установленная модель"></select></section>
+<section id="pricing"><span class="eyebrow">ГИПОТЕЗА ТАРИФА</span><h2>Бесплатно или с настройкой</h2>
+<p>Открытая версия: 0 ₽ за код, локальную очередь, Ollama и ручную передачу запросов. Неограниченная бесплатная облачная модель не обещается.</p>
+<p>Платный вариант (предложение к проверке): настройка поддерживаемых подключений и помощь пользователю. Это не продажа подписок, учётных записей или API-ключей.</p>
+<form id="quote"><label>Подключения, шт.<input id="connections" type="number" min="0" max="20" step="1" value="0" required></label>
+<label>Настройка одного подключения, ₽<input id="setupPerConnection" type="number" min="0" max="100000" step="1" value="990" required></label>
+<label>Первичная настройка / обучение, ₽<input id="onboarding" type="number" min="0" max="100000" step="1" value="0" required></label>
+<label>Поддержка в месяц, ₽<input id="supportMonthly" type="number" min="0" max="100000" step="1" value="0" required></label>
+<button type="submit">Рассчитать предварительно</button><button id="copyQuote" type="button">Скопировать расчёт</button></form>
+<pre id="quoteResult" aria-live="polite"></pre><p>Не оферта: объём, сроки и цена согласуются отдельно. Оплата, платные API, аккаунты и фактическое подключение здесь не запускаются. Пользователь сам получает разрешённый доступ к внешнему провайдеру и оплачивает его при необходимости.</p></section>
 <section><h2>Очередь</h2><p>Запросы хранятся на этом компьютере. Внешним сервисам ничего не отправляется автоматически.</p><div id="tasks"></div></section>
 </main><script type="module" src="/app.js"></script></body></html>
