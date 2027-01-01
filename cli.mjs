@@ -4,6 +4,7 @@ import {readTasks,models,providers} from './src/core.mjs';
 import {readFile} from 'node:fs/promises';
 import {askNim,nimRequest,NIM_ENDPOINT} from './src/nim.mjs';
 import {quote} from './src/pricing.mjs';
+import {askOpenCode,opencodeArgs} from './src/opencode.mjs';
 const cmd=process.argv[2]||'serve';
 if(cmd==='serve'){
  const port=Number(process.env.PORT||3210);
@@ -27,6 +28,15 @@ if(cmd==='serve'){
  } else {
    console.log(await askNim({model,prompt,allowExternal:true}));
  }
+} else if(cmd==='opencode'){
+ const args=process.argv.slice(3);
+ const arg=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
+ const model=arg('--model'),file=arg('--prompt-file');
+ if(!model||!file)throw Error('Нужны --model provider/model и --prompt-file PATH');
+ const prompt=await readFile(file,'utf8');
+ opencodeArgs(model,prompt);
+ if(!args.includes('--allow-run'))console.log(JSON.stringify({mode:'dry-run',model,processStarted:false},null,2));
+ else console.log(await askOpenCode({model,prompt,allowRun:true}));
 } else if(cmd==='quote'){
  const args=process.argv.slice(3);
  const keys={'--connections':'connections','--per-connection':'setupPerConnection','--onboarding':'onboarding','--monthly':'supportMonthly'};
@@ -38,5 +48,5 @@ if(cmd==='serve'){
  }
  console.log(JSON.stringify(quote(input),null,2));
 } else if(cmd==='help'||cmd==='--help'){
- console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external] | quote [--connections N] [--per-connection RUB] [--onboarding RUB] [--monthly RUB]');
+ console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external] | opencode --model provider/model --prompt-file PATH [--allow-run] | quote [--connections N] [--per-connection RUB] [--onboarding RUB] [--monthly RUB]');
 } else {console.error('Неизвестная команда. Используйте help.');process.exitCode=1;}
