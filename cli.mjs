@@ -4,6 +4,7 @@ import {readTasks,models,providers} from './src/core.mjs';
 import {readFile} from 'node:fs/promises';
 import {askNim,nimRequest,NIM_ENDPOINT} from './src/nim.mjs';
 import {quote} from './src/pricing.mjs';
+import {askGemini,geminiArgs} from './src/gemini.mjs';
 import {askOpenCode,opencodeArgs} from './src/opencode.mjs';
 const cmd=process.argv[2]||'serve';
 if(cmd==='serve'){
@@ -28,6 +29,14 @@ if(cmd==='serve'){
  } else {
    console.log(await askNim({model,prompt,allowExternal:true}));
  }
+} else if(cmd==='gemini'){
+ const args=process.argv.slice(3);
+ const i=args.indexOf('--prompt-file'),file=i<0?undefined:args[i+1];
+ if(!file)throw Error('Нужен --prompt-file PATH');
+ const prompt=await readFile(file,'utf8');
+ geminiArgs(prompt);
+ if(!args.includes('--allow-run'))console.log(JSON.stringify({mode:'dry-run',processStarted:false},null,2));
+ else console.log(await askGemini({prompt,allowRun:true}));
 } else if(cmd==='opencode'){
  const args=process.argv.slice(3);
  const arg=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
@@ -48,5 +57,5 @@ if(cmd==='serve'){
  }
  console.log(JSON.stringify(quote(input),null,2));
 } else if(cmd==='help'||cmd==='--help'){
- console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external] | opencode --model provider/model --prompt-file PATH [--allow-run] | quote [--connections N] [--per-connection RUB] [--onboarding RUB] [--monthly RUB]');
+ console.log('node cli.mjs serve | status | help | nim --model provider/model --prompt-file PATH [--allow-external] | gemini --prompt-file PATH [--allow-run] | opencode --model provider/model --prompt-file PATH [--allow-run] | quote [--connections N] [--per-connection RUB] [--onboarding RUB] [--monthly RUB]');
 } else {console.error('Неизвестная команда. Используйте help.');process.exitCode=1;}
